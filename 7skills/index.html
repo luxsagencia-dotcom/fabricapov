@@ -52,7 +52,17 @@ h1 em{font-style:normal;color:var(--amarelo)}
 .lista i{font-style:normal;font-size:22px;grid-row:span 2;line-height:1.2}
 .lista h2{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.01em}
 .lista p{color:var(--apagado);font-size:15px}
-.fim{text-align:center;padding:44px 0 30px}
+.oferta{max-width:400px;margin:0 auto}
+.preco{margin-bottom:14px;color:var(--apagado);font-size:15px}
+.preco s{opacity:.6;margin-right:4px}
+.preco b{color:#fff;font-size:30px;font-weight:900;letter-spacing:-.02em}
+.preco span{display:block;font-size:13px;margin-top:2px}
+#kiwify-upsell-trigger-8zPUCxq{width:100%;padding:17px 20px;border:0;border-radius:14px;background:var(--kiwify-upsell-accept-bg,#FFD60A);color:var(--kiwify-upsell-accept-color,#0b0b0f);font:900 16.5px/1.25 "Inter",system-ui,sans-serif;cursor:pointer;transition:transform .12s;animation:pulsa 1.6s ease-in-out 1s infinite}
+@media (hover:hover){#kiwify-upsell-trigger-8zPUCxq:hover{transform:translateY(-2px)}}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+#kiwify-upsell-cancel-trigger-8zPUCxq{margin-top:14px;font-size:13px;color:var(--apagado);text-decoration:underline;cursor:pointer}
+.fim{text-align:center;padding:30px 0 10px}
+#kiwify-upsell-8zPUCxq .kiwify-upsell-inline-label{color:var(--apagado) !important;font-weight:700}
 footer{font-size:12px;color:var(--apagado);text-align:center;padding:10px 20px 90px}
 #cookies{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:#fff;color:#14161c;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
 #cookies a{color:#14161c}
@@ -64,11 +74,16 @@ footer{font-size:12px;color:var(--apagado);text-align:center;padding:10px 20px 9
 <body>
 <header class="topo">
   <div class="miolo">
-    <div class="marca">EDITA<b>IA</b> · SKILLS</div>
+    <div class="marca">OFERTA ÚNICA · EDITA<b>IA</b> SKILLS</div>
     <h1>7 skills que transformam o Claude no seu <em>editor de vídeo</em></h1>
-    <p class="lema">Instala uma vez. Depois é só pedir.</p>
-    <a class="voto" data-comprar href="#"><b data-texto-botao>Quero as 7 skills</b><small data-preco-botao>Acesso imediato</small></a>
-    <p class="peq" id="faixa-preco"></p>
+    <p class="lema">Espera! Antes de acessar o curso: instale as 7 skills e o Claude passa a editar por você.</p>
+    <div class="oferta">
+      <p class="preco"><b>R$ 9,90</b><span>só agora, para quem acabou de comprar</span></p>
+      <div id="kiwify-upsell-8zPUCxq" data-upsell-url="" data-downsell-url="" style="--kiwify-upsell-accept-bg:#FFD60A;--kiwify-upsell-accept-color:#0b0b0f">
+        <button id="kiwify-upsell-trigger-8zPUCxq">SIM! Quero as 7 Skills por apenas R$ 9,90</button>
+        <div id="kiwify-upsell-cancel-trigger-8zPUCxq">Não, obrigado. Vou deixar essa oferta exclusiva passar</div>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -82,10 +97,7 @@ footer{font-size:12px;color:var(--apagado);text-align:center;padding:10px 20px 9
     <li><i>✍️</i><h2>Roteirista</h2><p>Roteiro e copy com gancho forte, prontos para gravar.</p></li>
     <li><i>🔥</i><h2>Caçador de Tendências</h2><p>Mostra o que está bombando no seu nicho e o que gravar agora.</p></li>
   </ul>
-  <div class="fim">
-    <a class="voto" data-comprar href="#"><b data-texto-botao>Quero as 7 skills</b><small data-preco-botao>Acesso imediato</small></a>
-    <p class="peq">Pagamento único · 7 dias de garantia · Claude Code (Mac e Windows)</p>
-  </div>
+  <p class="peq fim">Pagamento único · 7 dias de garantia · Claude Code (Mac e Windows)</p>
 </main>
 
 <footer>EditaIA Skills · Pagamento e entrega pela Kiwify · <a href="/privacidade">Política de privacidade</a></footer>
@@ -135,5 +147,6 @@ footer{font-size:12px;color:var(--apagado);text-align:center;padding:10px 20px 9
   }
 })();
 </script>
+<script src="https://snippets.kiwify.com/upsell-v2/upsell.min.js"></script>
 </body>
 </html>
