@@ -18,10 +18,10 @@
 /* ===== GRUPO VIP DO VERDÃO · SÓ EDITAR AQUI ===== */
 // 1. Vídeo. Se VIDEO_YOUTUBE tiver o código do vídeo (o que vem depois de youtu.be/), toca do YouTube.
 //    Vazio = usa o arquivo VIDEO_MP4 (ex.: "midia/video.mp4"). Os dois vazios = quadro "vídeo em breve".
-const VIDEO_YOUTUBE = "";
+const VIDEO_YOUTUBE = "SQi_ZmfQdKo";
 const VIDEO_MP4 = "";
 const VIDEO_CAPA = "";           // imagem antes do play (opcional)
-const VIDEO_EM_PE = true;        // true = vídeo em pé (9:16) · false = deitado (16:9)
+const VIDEO_EM_PE = false;       // true = vídeo em pé (9:16) · false = deitado (16:9)
 // 2. Link do gateway de pagamento (Kiwify, Hotmart, Cakto...). Vazio = botão não sai da página.
 const CHECKOUT_URL = "https://pay.kiwify.com.br/gDCevM8";
 // 3. Imagem do porco (opcional). Vazio = usa o porco desenhado em vetor. Ex.: "midia/porco.png" (fundo transparente).
@@ -78,14 +78,17 @@ a{color:inherit}
 .notif{display:flex;align-items:center;gap:12px;max-width:420px;margin:0 auto 26px;text-align:left;
   background:rgba(242,247,241,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border:1px solid rgba(242,247,241,.16);border-radius:20px;padding:12px 14px;box-shadow:0 20px 50px -20px rgba(0,0,0,.8);
-  opacity:0;transform:translateY(-40px) scale(.96);animation:notif .7s .15s cubic-bezier(.2,1.3,.4,1) forwards}
+  opacity:0;transform:translateY(-180px) scale(.92)}
+.notif.cai{animation:cai .65s cubic-bezier(.2,1.5,.4,1) forwards, vibra .45s .6s}
+.notif.sai{animation:sai .35s ease-in forwards}
+.notif span,.notif b{transition:none}
 .notif .ico{flex:none;width:42px;height:42px;border-radius:12px;background:var(--verde);display:grid;place-items:center;border:2px solid var(--ink)}
 .notif .ico svg{width:30px;height:30px;--pf:var(--branco);--ps:var(--ink);--pn:var(--verde);--pe:var(--ink)}
 .notif b{display:block;font-size:14px;font-weight:800}
 .notif span{display:block;font-size:13.5px;color:#cfe0d4;line-height:1.35}
 .notif em{font-style:normal;margin-left:auto;align-self:flex-start;font:700 11px/1 "Space Mono",monospace;color:var(--muted)}
-@keyframes notif{to{opacity:1;transform:none}}
-.notif.vibra{animation:notif .7s .15s cubic-bezier(.2,1.3,.4,1) forwards, vibra .45s 1s 2}
+@keyframes cai{0%{opacity:0;transform:translateY(-180px) scale(.92)}100%{opacity:1;transform:none}}
+@keyframes sai{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-120px) scale(.95)}}
 @keyframes vibra{0%,100%{translate:0}20%{translate:-5px}40%{translate:5px}60%{translate:-3px}80%{translate:3px}}
 
 .kick{font:700 clamp(10.5px,2.9vw,12px)/1.3 "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);margin-bottom:12px}
@@ -267,8 +270,19 @@ footer{font-size:12px;color:#5f7a69;text-align:center;padding:16px 16px 100px;ba
     $('porcoFundo').innerHTML = '<img src="' + PORCO_IMG + '" alt="">';
   }
 
-  /* notificação vibra */
-  $('notif').classList.add('vibra');
+  /* notificação caindo do topo e vibrando, como no vídeo; depois chegam outras */
+  var nt = $('notif'), nb = nt.querySelector('b'), ns = nt.querySelector('span');
+  var MSGS = [['Grupo VIP do Verdão', 'Seu acesso acabou de ser liberado ✅'],
+              ['Grupo VIP do Verdão', '🚨 Informação exclusiva chegando'],
+              ['Grupo VIP do Verdão', '📋 Escalação antes do jogo'],
+              ['Grupo VIP do Verdão', '🎙️ Bastidor de hoje no grupo']];
+  var mi = 0;
+  function cai() { nt.classList.remove('sai'); void nt.offsetWidth; nt.classList.add('cai'); if (navigator.vibrate && mi) navigator.vibrate(40); }
+  setTimeout(cai, 250);
+  if (!reduz) setInterval(function () {
+    nt.classList.remove('cai'); nt.classList.add('sai');
+    setTimeout(function () { mi = (mi + 1) % MSGS.length; nb.textContent = MSGS[mi][0]; ns.textContent = MSGS[mi][1]; cai(); }, 380);
+  }, 5000);
 
   /* título palavra por palavra */
   var atraso = 0.6;
