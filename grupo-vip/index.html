@@ -12,6 +12,12 @@
 <meta property="og:url" content="https://fabricapov.site/grupo-vip/">
 <meta property="og:image" content="https://fabricapov.site/grupo-vip/midia/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grupo VIP do Verdão · Seu acesso foi liberado">
+<meta property="og:description" content="Notícia do Palmeiras em primeira mão: mercado da bola, escalação e bastidores.">
+<meta property="og:url" content="https://fabricapov.site/grupo-vip/">
+<meta property="og:image" content="https://fabricapov.site/grupo-vip/midia/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 
 
 <script>
@@ -22,6 +28,8 @@ const VIDEO_YOUTUBE = "SQi_ZmfQdKo";
 const VIDEO_MP4 = "";
 const VIDEO_CAPA = "";           // imagem antes do play (opcional)
 const VIDEO_EM_PE = false;       // true = vídeo em pé (9:16) · false = deitado (16:9)
+// O botão aparece quando a pessoa assiste até esta parte do vídeo COM SOM (0.5 = metade). 0 = aparece logo.
+const BOTAO_APARECE_EM = 0.5;
 // 2. Link do gateway de pagamento (Kiwify, Hotmart, Cakto...). Vazio = botão não sai da página.
 const CHECKOUT_URL = "https://pay.kiwify.com.br/gDCevM8";
 // 3. Imagem do porco (opcional). Vazio = usa o porco desenhado em vetor. Ex.: "midia/porco.png" (fundo transparente).
@@ -189,7 +197,7 @@ footer{font-size:12px;color:#5f7a69;text-align:center;padding:16px 16px 100px;ba
 @keyframes sobe{to{opacity:1;transform:none}}
 @keyframes spawn{0%{opacity:0;transform:scale(.6) translateY(20px)}100%{opacity:1;transform:none}}
 @keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pal,.entra,.notif,.porco-fundo{opacity:1!important;transform:none!important}.porco-fundo{opacity:.32!important;transform:translate(-50%,0)!important}.cta{visibility:visible}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pal,.entra,.notif,.porco-fundo{opacity:1!important;transform:none!important}.porco-fundo{opacity:.32!important;transform:translate(-50%,0)!important}}
 </style>
 </head>
 <body>
@@ -319,8 +327,15 @@ footer{font-size:12px;color:#5f7a69;text-align:center;padding:16px 16px 100px;ba
 
   /* botão do topo aparece */
   var cta = $('cta');
-  function mostraBotao() { cta.classList.add('aparece'); }
-  setTimeout(mostraBotao, 2300);
+  var CHAVE_VIU = 'grupovip_vsl_viu';
+  function mostraBotao() {
+    if (cta.classList.contains('aparece')) return;
+    cta.classList.add('aparece');
+    try { localStorage.setItem(CHAVE_VIU, '1'); } catch (e) {}
+  }
+  /* quem já chegou na metade antes não precisa assistir de novo */
+  try { if (localStorage.getItem(CHAVE_VIU)) setTimeout(mostraBotao, 2300); } catch (e) {}
+  if (BOTAO_APARECE_EM <= 0) setTimeout(mostraBotao, 2300);
 
   /* VÍDEO: YouTube "sem saída" ou mp4 do próprio site */
   var box = $('vsl');
@@ -345,27 +360,30 @@ footer{font-size:12px;color:#5f7a69;text-align:center;padding:16px 16px 100px;ba
           onStateChange: function (e) {
             var S = YT.PlayerState;
             box.classList.toggle('tocando', e.data === S.PLAYING || e.data === S.BUFFERING || e.data === S.PAUSED);
-            if (e.data === S.PLAYING) { if (comSom) ymostra(null); clearInterval(ytick); ytick = setInterval(function () { var d = yt.getDuration(); if (d) $('yprog').style.width = (yt.getCurrentTime() / d * 100) + '%'; }, 250); }
+            if (e.data === S.PLAYING) { if (comSom) ymostra(null); clearInterval(ytick); ytick = setInterval(function () { var d = yt.getDuration(); if (!d) return; var f = yt.getCurrentTime() / d; $('yprog').style.width = (f * 100) + '%'; if (comSom && f >= BOTAO_APARECE_EM) mostraBotao(); }, 250); }
             if (e.data === S.PAUSED && comSom) ymostra('ypausa');
-            if (e.data === S.ENDED) { clearInterval(ytick); if (comSom) ymostra('yfim'); else { yt.seekTo(0); yt.playVideo(); } }
+            if (e.data === S.ENDED) { clearInterval(ytick); if (comSom) { mostraBotao(); ymostra('yfim'); } else { yt.seekTo(0); yt.playVideo(); } }
           }
         }
       });
     };
     var tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
+    setTimeout(function () { if (!yt || !yt.getDuration || !yt.getDuration()) mostraBotao(); }, 10000);
     $('ymudo').addEventListener('click', function () { if (!yt || !yt.unMute) return; comSom = true; yt.seekTo(0, true); yt.unMute(); yt.setVolume(100); yt.playVideo(); ymostra(null); });
     $('ytap').addEventListener('click', function () { if (yt && comSom) { yt.pauseVideo(); ymostra('ypausa'); } });
     $('ypausa').addEventListener('click', function () { yt.playVideo(); ymostra(null); });
     $('yrever').addEventListener('click', function () { yt.seekTo(0, true); yt.playVideo(); ymostra(null); });
   } else if (!SRC) {
-    box.innerHTML = '<div class="vazio"><span class="play"></span>Vídeo em breve</div>';
+    box.innerHTML = '<div class="vazio"><span class="play"></span>Vídeo em breve</div>'; setTimeout(mostraBotao, 2300);
   } else {
     box.innerHTML = '<video id="video" playsinline webkit-playsinline preload="metadata"' + (VIDEO_CAPA ? ' poster="' + VIDEO_CAPA + '"' : '') + ' src="' + SRC + '"></video>' +
       '<button class="capa" id="capa" type="button" aria-label="Assistir o vídeo"><span class="play"></span></button>';
     var video = $('video'), capa = $('capa');
     video.addEventListener('playing', function () { capa.classList.add('tocando'); });
     video.addEventListener('pause', function () { capa.classList.remove('tocando'); });
-    video.addEventListener('ended', function () { capa.classList.remove('tocando', 'mudo'); video.currentTime = 0; });
+    video.addEventListener('ended', function () { mostraBotao(); capa.classList.remove('tocando', 'mudo'); video.currentTime = 0; });
+    video.addEventListener('timeupdate', function () { if (video.duration && !video.muted && video.currentTime / video.duration >= BOTAO_APARECE_EM) mostraBotao(); });
+    video.addEventListener('error', mostraBotao);
     capa.addEventListener('click', function () {
       if (!video.paused && video.muted) { video.muted = false; capa.classList.remove('mudo'); return; }
       if (!video.paused) { video.pause(); return; }
