@@ -102,6 +102,7 @@ a{color:inherit}
 .kick{font:700 clamp(10.5px,2.9vw,12px)/1.3 "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);margin-bottom:12px}
 h1{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.98;letter-spacing:.005em;
   font-size:clamp(40px,11vw,86px);text-wrap:balance;text-shadow:0 5px 0 rgba(0,0,0,.6)}
+h1 .pre{display:block;font-size:.5em;letter-spacing:.04em;margin-bottom:.12em}
 h1 .vip{display:block;color:var(--verde);font-size:1.12em;text-shadow:0 5px 0 var(--ink),0 0 40px rgba(31,224,106,.55)}
 .lema{font-size:clamp(16px,4.4vw,20px);line-height:1.4;color:#dbe8df;margin:16px auto 26px;max-width:580px;text-wrap:balance}
 .lema .mk{font-family:"Permanent Marker",cursive;color:var(--verde);font-size:1.1em;white-space:nowrap}
@@ -112,6 +113,8 @@ h1 .vip{display:block;color:var(--verde);font-size:1.12em;text-shadow:0 5px 0 va
 .vsl.em-pe{aspect-ratio:9/16;max-width:340px}
 .vsl .yt-crop{position:absolute;left:0;right:0;top:-16%;bottom:-16%;pointer-events:none}
 .vsl .yt-crop iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}
+.vsl:not(.em-pe) .yt-crop{top:-90px;bottom:-90px}
+@media(min-width:900px){.vsl:not(.em-pe) .yt-crop{top:-16%;bottom:-16%}}
 .vsl.em-pe .yt-crop{top:0;bottom:0}
 .vsl .ycapa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;transition:opacity .5s}
 .vsl.tocando .ycapa{opacity:0}
@@ -179,6 +182,7 @@ footer{font-size:12px;color:#5f7a69;text-align:center;padding:16px 16px 100px;ba
   .dentro{max-width:1120px;width:100%;display:grid;grid-template-columns:1fr auto;grid-template-areas:"txt vid" "cta vid";column-gap:56px;align-content:center;text-align:left}
   .txt{grid-area:txt;align-self:end}
   .vsl{grid-area:vid;margin:0;align-self:center}
+  .vsl{width:min(620px,46vw);max-width:none}
   .vsl.em-pe{width:min(340px,calc((100svh - 80px) * 9 / 16))}
   .cta{grid-area:cta;align-self:start}
   .notif{margin:0 0 24px}
@@ -240,9 +244,8 @@ footer{font-size:12px;color:#5f7a69;text-align:center;padding:16px 16px 100px;ba
         <em>agora</em>
       </div>
 
-      <p class="kick entra" style="animation-delay:.5s">Parabéns, palmeirense</p>
-      <h1 id="titulo"><span class="linha">Você acaba de ganhar acesso ao</span><span class="linha vip">Grupo VIP do Verdão</span></h1>
-      <p class="lema entra" style="animation-delay:1.6s">Notícia do Palmeiras <span class="mk">em primeira mão</span>: mercado da bola, escalação e bastidores antes de sair em qualquer lugar.</p>
+      <h1 id="titulo"><span class="linha pre">Acesso liberado ao</span><span class="linha vip">Grupo VIP do Verdão</span></h1>
+      <p class="lema entra" style="animation-delay:1.1s">Notícias do Palmeiras <span class="mk">em primeira mão</span>.</p>
       </div>
 
       <div class="vsl entra" id="vsl" style="animation-delay:1.85s"></div>
