@@ -24,7 +24,7 @@ const YOUTUBE_ID = "5xPhNqQhxWE";   // 19/12: VSL R$ 24,99 do boneco
 const VSL_VIDEO = "vsl.mp4?v=7";   // ?v=2 força o navegador a pegar o vídeo novo
 const VSL_CAPA = "vsl-capa.jpg?v=8";   // imagem que aparece antes do play
 // O botão aparece quando a pessoa chegar nesta parte do vídeo (0.5 = metade).
-const BOTAO_APARECE_EM = 0;   // 0 = aparece logo ao abrir a página
+const BOTAO_APARECE_EM = 0.8;   // 23/12: só depois de 80% do vídeo (0 = aparece logo ao abrir a página)
 // 2. Checkout do curso na Kiwify (Editor Profissional com IA, R$ 47 — conferir se a oferta já é 24,99) e o mesmo pixel do site.
 const CHECKOUT_URL = "https://pay.kiwify.com.br/YJu2c5a";
 const META_PIXEL_ID = "1512830534358842";   // 19/12: pixel novo dele
@@ -136,7 +136,7 @@ footer{font-size:12.5px;color:var(--apagado);text-align:center;padding:16px}
 
   /* botão: surge no fim do vídeo (ou já aparece para quem voltou depois de ver) */
   var cta = document.getElementById('cta');
-  var CHAVE_VIU = 'editorpro_vsl_viu';
+  var CHAVE_VIU = 'editorpro_vsl_viu80';   /* chave nova: a antiga era gravada só de abrir a página */
   function mostraBotao() {
     if (cta.classList.contains('aparece')) return;
     cta.classList.add('aparece');
@@ -171,7 +171,7 @@ footer{font-size:12.5px;color:var(--apagado);text-align:center;padding:16px}
             }, 500);
           } else if (e.data === YT.PlayerState.PAUSED) { clearInterval(timer); cobre('pausa'); }
           else if (e.data === YT.PlayerState.ENDED) { clearInterval(timer); marca80(); mostraBotao(); cobre('fim'); player.seekTo(0, true); player.pauseVideo(); }
-        } } });
+        }, onError: function () { mostraBotao(); /* vídeo com erro: não deixa a página sem botão */ } } });
     };
     var tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
     capa.addEventListener('click', function () {
