@@ -20,17 +20,18 @@
 //    Fica no próprio site (não no YouTube) porque no iPhone e no navegador do Instagram o YouTube não toca pelo nosso botão.
 // 0. VSL do YouTube: o código depois de youtu.be/. Preenchido = usa o YouTube (sem título nem canal) e ignora o vsl.mp4.
 //    Para voltar ao vídeo do próprio site, deixe vazio: "".
-const YOUTUBE_ID = "PF9zQAe9WJ4";
+//    25/12: VSL nova (Lucas Perrengue). Começa sozinha e sem som; o toque volta ao começo e liga o som.
+const YOUTUBE_ID = "BMFZcImCVxA";
 const VSL_VIDEO = "vsl.mp4";
 const VSL_CAPA = "vsl-capa.jpg";   // imagem que aparece antes do play
 // O botão aparece quando a pessoa chegar nesta parte do vídeo (0.5 = metade).
-const BOTAO_APARECE_EM = 0;   // 0 = aparece logo ao abrir a página
+const BOTAO_APARECE_EM = 0.5;   // 25/12: só depois de 50% do vídeo (0 = aparece logo ao abrir a página)
 // 2. Checkout e pixel.
 const CHECKOUT_URL = "https://pay.kiwify.com.br/rtCITml";
 const META_PIXEL_ID = "3043450972682329";
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;800&display=swap" rel="stylesheet">
 
 <style>
@@ -68,7 +69,7 @@ h1{font-size:clamp(28px,7.5vw,46px);margin-bottom:10px;text-wrap:balance}
 .vsl .capa{position:absolute;inset:0;z-index:2;border:0;padding:0;cursor:pointer;background:rgba(5,7,13,.15);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 .vsl .capa.tocando{background:transparent}
 .vsl .capa.tocando .play{display:none}
-.vsl .capa.mudo::after{content:"🔊 Toque para ativar o som";position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--vermelho);color:#fff;font:800 14px/1 "Inter",system-ui,sans-serif;padding:10px 14px;border:3px solid var(--breu);border-radius:12px;white-space:nowrap}
+.vsl .capa.mudo::after{content:"🔊 Toque para ouvir";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--vermelho);color:#fff;font:800 18px/1 "Inter",system-ui,sans-serif;padding:15px 20px;border:3px solid var(--breu);border-radius:12px;white-space:nowrap}
 .vsl .play{width:84px;height:84px;border-radius:50%;background:var(--vermelho);border:4px solid var(--breu);box-shadow:0 6px 0 var(--breu);display:flex;align-items:center;justify-content:center;animation:pulsa 1.6s ease-in-out infinite}
 .vsl .play::before{content:"";margin-left:7px;border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent}
 
@@ -79,6 +80,10 @@ h1{font-size:clamp(28px,7.5vw,46px);margin-bottom:10px;text-wrap:balance}
 /* headline palavra por palavra */
 .pal{display:inline-block;opacity:0;transform:translateY(14px);animation:sobe .5s cubic-bezier(.2,.8,.2,1) forwards}
 .entra{opacity:0;animation:sobe .6s cubic-bezier(.2,.8,.2,1) forwards}
+/* deu play e o vídeo ainda está chegando: rodinha no lugar do play */
+.vsl .capa.carregando .play{display:block;background:transparent;box-shadow:none;border:7px solid rgba(255,255,255,.3);border-top-color:#fff;animation:gira .8s linear infinite}
+.vsl .capa.carregando .play::before{display:none}
+@keyframes gira{to{transform:rotate(360deg)}}
 @keyframes sobe{to{opacity:1;transform:none}}
 
 /* botão: espaço reservado, surge no fim do vídeo e fica pulsando */
@@ -134,7 +139,7 @@ footer{font-size:12.5px;color:var(--apagado);text-align:center;padding:16px}
 
   /* botão: surge no fim do vídeo (ou já aparece para quem voltou depois de ver) */
   var cta = document.getElementById('cta');
-  var CHAVE_VIU = 'povflix_vsl_viu';
+  var CHAVE_VIU = 'povflix_vsl_viu50';   /* chave nova: a antiga era gravada só de abrir a página */
   function mostraBotao() {
     if (cta.classList.contains('aparece')) return;
     cta.classList.add('aparece');
@@ -153,45 +158,63 @@ footer{font-size:12.5px;color:var(--apagado);text-align:center;padding:16px}
     box.classList.add('yt');
     box.innerHTML = '<div id="ytp"></div>' +
       '<button class="capa" id="capa" type="button" aria-label="Assistir o vídeo"' + (VSL_CAPA ? ' style="background:#05070d url(' + VSL_CAPA + ') center/cover"' : '') + '><span class="play"></span></button>';
-    var capa = document.getElementById('capa'), player = null, viu80 = false, timer = null;
+    var capa = document.getElementById('capa'), player = null, pronto = false, comSom = false, quer = false, viu80 = false, timer = null, fundo = capa.style.background;
+    var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     function marca80() { if (viu80) return; viu80 = true; if (window.fbq) fbq('trackCustom', 'ViewVSL'); }
-    function cobre(tipo) { capa.style.display = ''; capa.classList.remove('tocando'); capa.classList.toggle('pausa', tipo === 'pausa'); }
+    function limpa() { capa.style.display = ''; capa.classList.remove('tocando', 'mudo', 'pausa', 'carregando'); }
+    function ligaSom() { comSom = true; player.seekTo(0, true); player.unMute(); player.setVolume(100); player.playVideo(); }
     window.onYouTubeIframeAPIReady = function () {
       player = new YT.Player('ytp', { videoId: YOUTUBE_ID.trim(),
-        playerVars: { controls: 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0, cc_load_policy: 0 },
-        events: { onStateChange: function (e) {
-          if (e.data === YT.PlayerState.PLAYING) {
-            capa.style.display = ''; capa.classList.remove('pausa'); capa.classList.add('tocando');
-            clearInterval(timer); timer = setInterval(function () {
-              var d = player.getDuration(), t = player.getCurrentTime();
-              if (d && t / d >= BOTAO_APARECE_EM) mostraBotao();
-              if (d && t / d >= 0.8) marca80();
-            }, 500);
-          } else if (e.data === YT.PlayerState.PAUSED) { clearInterval(timer); cobre('pausa'); }
-          else if (e.data === YT.PlayerState.ENDED) { clearInterval(timer); marca80(); mostraBotao(); cobre('fim'); player.seekTo(0, true); player.pauseVideo(); }
-        } } });
+        playerVars: { autoplay: 1, mute: 1, controls: 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0, cc_load_policy: 0 },
+        events: {
+          onReady: function () { pronto = true; player.mute(); player.playVideo(); },
+          onError: function () { mostraBotao(); },
+          onStateChange: function (e) {
+            var S = YT.PlayerState;
+            if (e.data === S.PLAYING) {
+              /* tocou no play antes de o player carregar: o toque não se perde (no iPhone o som só liga com um toque novo) */
+              if (quer && !comSom && !IOS) ligaSom();
+              quer = false;
+              limpa(); capa.classList.add('tocando'); if (!comSom) capa.classList.add('mudo');
+              try { player.unloadModule('captions'); } catch (x) {}
+              clearInterval(timer); timer = setInterval(function () {
+                var d = player.getDuration(), t = player.getCurrentTime();
+                if (d && t / d >= BOTAO_APARECE_EM) mostraBotao();
+                if (d && t / d >= 0.8) marca80();
+              }, 500);
+            } else if (e.data === S.PAUSED) { clearInterval(timer); if (comSom) { limpa(); capa.classList.add('pausa'); } }
+            else if (e.data === S.ENDED) {
+              clearInterval(timer); marca80(); mostraBotao();
+              if (comSom) { limpa(); capa.style.background = fundo; player.seekTo(0, true); player.pauseVideo(); }
+              else { player.seekTo(0, true); player.playVideo(); }
+            }
+          } } });
     };
     var tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
     capa.addEventListener('click', function () {
-      if (!player || !player.playVideo) return;
-      /* tocando: a camada fica invisível por cima e um toque pausa (o YouTube nunca recebe o toque) */
-      if (capa.classList.contains('tocando')) { player.pauseVideo(); return; }
-      player.unMute(); player.playVideo();
-      /* se o celular bloquear o play pela nossa capa, ela sai e a pessoa toca direto no player */
-      setTimeout(function () { if (player.getPlayerState && player.getPlayerState() !== YT.PlayerState.PLAYING) capa.style.display = 'none'; }, 1200);
+      if (!pronto) { quer = true; capa.classList.add('carregando'); return; }
+      if (!comSom) {
+        ligaSom(); capa.classList.remove('mudo');
+        /* se o celular bloquear, a capa sai e a pessoa toca direto no player */
+        setTimeout(function () { var q = player.getPlayerState(); if (q !== YT.PlayerState.PLAYING && q !== YT.PlayerState.BUFFERING) capa.style.display = 'none'; }, 1800);
+        return;
+      }
+      if (capa.classList.contains('tocando')) player.pauseVideo(); else player.playVideo();
     });
-    setTimeout(function () { if (!player) mostraBotao(); }, 10000);
+    /* segurança: YouTube bloqueado ou fora do ar, o botão aparece mesmo assim */
+    setTimeout(function () { if (!pronto) mostraBotao(); }, 15000);
   }
   else if (!SRC) { box.innerHTML = '<div class="vazio">Vídeo em breve</div>'; mostraBotao(); }
   else {
-    box.innerHTML = '<video id="video" playsinline webkit-playsinline preload="metadata"' +
+    box.innerHTML = '<video id="video" playsinline webkit-playsinline preload="auto"' +
       (VSL_CAPA ? ' poster="' + VSL_CAPA + '"' : '') + ' src="' + SRC + '"></video>' +
       '<button class="capa" id="capa" type="button" aria-label="Assistir o vídeo"><span class="play"></span></button>';
     var video = document.getElementById('video'), capa = document.getElementById('capa');
     var viu80 = false;
     function marca80() { if (viu80) return; viu80 = true; if (window.fbq) fbq('trackCustom', 'ViewVSL'); }
-    video.addEventListener('playing', function () { capa.classList.add('tocando'); });
-    video.addEventListener('pause', function () { capa.classList.remove('tocando'); });
+    video.addEventListener('playing', function () { capa.classList.remove('carregando'); capa.classList.add('tocando'); });
+    video.addEventListener('waiting', function () { if (!video.paused) capa.classList.add('carregando'); });
+    video.addEventListener('pause', function () { capa.classList.remove('tocando', 'carregando'); });
     video.addEventListener('timeupdate', function () {
       var d = video.duration, t = video.currentTime;
       if (d && t / d >= BOTAO_APARECE_EM) mostraBotao();
@@ -203,6 +226,9 @@ footer{font-size:12.5px;color:var(--apagado);text-align:center;padding:16px}
       if (!video.paused && video.muted) { video.muted = false; capa.classList.remove('mudo'); return; }
       if (!video.paused) { video.pause(); return; }
       video.muted = false;
+      capa.classList.add('carregando');   /* resposta na hora do toque */
+      /* segurança: deu play e em 10 s o vídeo não andou, o botão aparece mesmo assim */
+      setTimeout(function () { if (video.currentTime === 0 && !capa.classList.contains('tocando')) mostraBotao(); }, 10000);
       var p = video.play();
       /* se o navegador não deixar tocar com som, toca mudo e pede um toque para ligar o som */
       if (p && p.catch) p.catch(function () {
@@ -210,8 +236,6 @@ footer{font-size:12.5px;color:var(--apagado);text-align:center;padding:16px}
         var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () { capa.classList.remove('mudo'); });
       });
     });
-    /* segurança: se o vídeo não carregar em 10 s, o botão aparece mesmo assim */
-    setTimeout(function () { if (video.readyState < 1) mostraBotao(); }, 10000);
   }
 
   /* checkout com as UTMs da URL */
